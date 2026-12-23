@@ -112,7 +112,7 @@ XOR_KS = bytes([
 REGION_LANG: Dict[str, str] = {
     "BD": "bn", "IND": "hi", "ID": "id", "SG": "en", "VN": "vi",
     "TH": "th", "PK": "ur", "ME": "ar", "BR": "pt", "SAC": "es",
-    "TW": "zh", "CIS": "ru",
+    "TW": "zh", "CIS": "ru", "NA": "en", "US": "en", "EU": "en",
 }
 
 REGION_LABELS: List[Tuple[str, str]] = [
@@ -126,6 +126,8 @@ REGION_LABELS: List[Tuple[str, str]] = [
     ("TH", "Thailand"),
     ("BR", "Brazil"),
     ("SAC", "South America"),
+    ("NA", "US / NA"),
+    ("US", "United States"),
 ]
 
 CLIENTBP_SERVERS: Dict[str, List[str]] = {
@@ -133,6 +135,8 @@ CLIENTBP_SERVERS: Dict[str, List[str]] = {
     "IND": ["https://client.ind.freefiremobile.com", "https://clientbp.freefireind.in"],
     "BR": ["https://client.us.freefiremobile.com"],
     "SAC": ["https://client.us.freefiremobile.com"],
+    "NA": ["https://client.us.freefiremobile.com", "https://clientbp.us.freefiremobile.com", "https://clientbp.ggblueshark.com"],
+    "US": ["https://client.us.freefiremobile.com", "https://clientbp.us.freefiremobile.com", "https://clientbp.ggblueshark.com"],
 }
 
 DEVICE_SPECS = [
@@ -204,7 +208,9 @@ def _normalize_region(reg: Any) -> str:
         return "IND"
     if r == "RU":
         return "CIS"
-    if r in REGION_LANG or r in ("US", "NA", "EU"):
+    if r in REGION_LANG:
+        return r
+    if r in ("US", "NA", "EU"):
         return r
     return ""
 
@@ -755,10 +761,12 @@ def build_ob56_login_fields(
     model: str = "samsung SM-S908E",
 ) -> Dict[int, Any]:
     reg_norm = _normalize_region(reg_upper) or "BD"
+    if reg_norm == "US":
+        reg_norm = "NA"
     is_ind = reg_norm == "IND"
     use_ffi_paths = variant == "OB56_IND_FFI"
-    default_city = "Mumbai" if is_ind else "Dhaka"
-    default_state = "MH" if is_ind else "C"
+    default_city = "Mumbai" if is_ind else ("Dallas" if reg_norm == "NA" else "Dhaka")
+    default_state = "MH" if is_ind else ("TX" if reg_norm == "NA" else "C")
 
     if use_ffi_paths:
         lib_path = "/data/app/~~OlJmIW-Yzl-44x2WnJP4Nw==/com.garena.game.ffi-_eDk_pQQMiFk1YUeqwJBvQ==/lib/arm64"
@@ -872,43 +880,58 @@ async def _fetch_live_vercfg(session: aiohttp.ClientSession, region: str) -> Tup
 async def _apply_newbie_onboarding(
     session: aiohttp.ClientSession,
     jwt_token: str,
-    srv_url: str,
+    server_urls: List[str],
     act_ver: str,
     proxy: Optional[str],
+    tz_offset: int = 21600,
 ) -> Dict[str, bool]:
-    host = re.sub(r"^https?://", "", srv_url).split("/")[0]
-    base_headers = {
-        "Authorization": f"Bearer {jwt_token}",
-        "X-GA": "v1 1",
-        "X-GA-SV": str(int(time.time())),
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Accept-Encoding": "deflate, gzip",
-        "ReleaseVersion": act_ver,
-        "User-Agent": GEN_UA_UNITY,
-        "Accept": "*/*",
-        "X-Unity-Version": GEN_UVER,
-        "Host": host,
-    }
+    roles_ok = False
+    banner_ok = False
 
-    async def _post(path: str, body: bytes) -> bool:
+    async def _post(base_url: str, path: str, body: bytes) -> bool:
+        host = re.sub(r"^https?://", "", base_url).split("/")[0]
+        ts = int(time.time())
+        sync_str = datetime.fromtimestamp(ts + tz_offset, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "X-GA": "v1 1",
+            "X-GA-SV": str(ts),
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept-Encoding": "deflate, gzip",
+            "ReleaseVersion": act_ver,
+            "User-Agent": GEN_UA_UNITY,
+            "Accept": "*/*",
+            "X-Unity-Version": GEN_UVER,
+            "Host": host,
+        }
         try:
-            async with session.post(f"{srv_url}{path}", headers=base_headers, data=body, proxy=proxy, timeout=POST_ACT_TIMEOUT) as r:
+            async with session.post(
+                f"{base_url}{path}",
+                headers=headers,
+                data=body,
+                proxy=proxy,
+                timeout=POST_ACT_TIMEOUT,
+            ) as r:
                 await r.read()
                 return 200 <= r.status < 300
         except Exception:
             return False
 
-    async def _banner_flow() -> bool:
-        b1 = await _post("/ClaimAvatarProficiencyAward", ONBOARD_P2)
-        await asyncio.sleep(0.05)
-        b2 = await _post("/ChooseHeadPic", ONBOARD_P3)
-        return b1 and b2
+    for base in server_urls:
+        if not base:
+            continue
+        base = base.rstrip("/")
+        if not roles_ok:
+            roles_ok = await _post(base, "/GiveAccountNewbieRoles", ONBOARD_P1)
+        if roles_ok and not banner_ok:
+            b1 = await _post(base, "/ClaimAvatarProficiencyAward", ONBOARD_P2)
+            await asyncio.sleep(0.05)
+            b2 = await _post(base, "/ChooseHeadPic", ONBOARD_P3)
+            banner_ok = b1 and b2
+        if roles_ok and banner_ok:
+            break
 
-    r1, banner_ok = await asyncio.gather(
-        _post("/GiveAccountNewbieRoles", ONBOARD_P1),
-        _banner_flow(),
-    )
-    return {"roles_ok": r1, "banner_ok": banner_ok}
+    return {"roles_ok": roles_ok, "banner_ok": banner_ok}
 
 
 async def _pace_direct() -> None:
@@ -1131,7 +1154,7 @@ async def generate_and_activate_one(
     reg_upper = _normalize_region(region) or str(region or "BD").upper()
     is_ind = reg_upper == "IND"
     lang = REGION_LANG.get(reg_upper, "en")
-    reg_ua_country = "IN" if is_ind else reg_upper
+    reg_ua_country = "IN" if is_ind else ("US" if reg_upper in ("NA", "US") else reg_upper)
     tz_offset = 19800 if is_ind else 21600
 
     seed = str(uuid.uuid4())
@@ -1391,7 +1414,7 @@ async def generate_and_activate_one(
                 need_choose = (not has_valid_srv) or (bool(lock_reg1) and lock_reg1 != reg_upper)
 
             if need_choose:
-                region_code = "RU" if reg_upper == "CIS" else reg_upper
+                region_code = "RU" if reg_upper == "CIS" else ("NA" if reg_upper == "US" else reg_upper)
                 try:
                     async with session.post(
                         f"{login_base}/ChooseRegion",
@@ -1463,6 +1486,9 @@ async def generate_and_activate_one(
             for c_url in CLIENTBP_SERVERS.get(actual_region, CLIENTBP_SERVERS["DEFAULT"]):
                 if c_url not in client_candidates:
                     client_candidates.append(c_url)
+            for c_url in CLIENTBP_SERVERS["DEFAULT"]:
+                if c_url not in client_candidates:
+                    client_candidates.append(c_url)
 
             primary_srv = client_candidates[0]
             gld_ts = int(datetime.now(timezone.utc).timestamp())
@@ -1490,9 +1516,12 @@ async def generate_and_activate_one(
                         continue
                 return primary_srv, {}
 
-            (srv_url, gtree), onboard = await asyncio.gather(
-                _fetch_gld(),
-                _apply_newbie_onboarding(session, jwt_token, primary_srv, act_rel, used_proxy),
+            srv_url, gtree = await _fetch_gld()
+            if srv_url and srv_url not in client_candidates:
+                client_candidates.insert(0, srv_url)
+
+            onboard = await _apply_newbie_onboarding(
+                session, jwt_token, client_candidates, act_rel, used_proxy, tz_offset
             )
 
             level = 1
@@ -1515,6 +1544,9 @@ async def generate_and_activate_one(
                 if isinstance(gtree.get(32), str) and ":" in gtree[32]:
                     info_addrs = gtree[32]
 
+            if actual_region == "US":
+                actual_region = "NA"
+
             elapsed_one = round(time.perf_counter() - t0, 1)
 
             return {
@@ -1523,7 +1555,9 @@ async def generate_and_activate_one(
                 "uid": int(uid) if str(uid).isdigit() else uid,
                 "password": password,
                 "account_id": str(account_id),
-                "level": level, "exp": exp, "likes": likes,
+                "level": level,
+                "exp": exp,
+                "likes": likes,
                 "gen_release_version": GEN_RELEASE_VER,
                 "act_release_version": act_rel,
                 "server_url": srv_url,
