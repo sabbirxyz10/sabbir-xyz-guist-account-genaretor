@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ panel_name }} — FF Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --violet:#7c3aed;
+  --violet-light:#a78bfa;
+  --violet-dark:#5b21b6;
+  --gold:#fbbf24;
+  --gold-light:#fde68a;
+  --gold-dark:#d97706;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --cyan:#06b6d4;
+  --shadow-lg: 0 30px 60px -20px rgba(124,58,237,0.4),
+               0 10px 30px -10px rgba(0,0,0,0.12);
+}
+
+html, body { height:100%; }
+
+body {
+  font-family: "Inter","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 15% 5%, #ede9fe 0%, #ffffff 40%),
+    radial-gradient(circle at 85% 95%, #fef3c7 0%, #ffffff 45%),
+    radial-gradient(circle at 50% 50%, #f0f9ff 0%, #ffffff 70%);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  perspective: 1500px;
+}
+
+/* ============ 3D Background Orbs ============ */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  z-index: 0;
+  pointer-events: none;
+  animation: float 16s ease-in-out infinite;
+}
+.orb-1 { width:440px; height:440px; background:#a78bfa; top:-180px; left:-140px; }
+.orb-2 { width:400px; height:400px; background:#fcd34d; bottom:-150px; right:-120px; animation-delay:-5s; }
+.orb-3 { width:340px; height:340px; background:#67e8f9; top:35%; left:60%; animation-delay:-10s; }
+.orb-4 { width:260px; height:260px; background:#f9a8d4; bottom:10%; left:10%; animation-delay:-3s; }
+
+@keyframes float {
+  0%,100% { transform: translate(0,0) scale(1) rotate(0deg); }
+  33%     { transform: translate(40px,-50px) scale(1.1) rotate(120deg); }
+  66%     { transform: translate(-30px,30px) scale(0.95) rotate(240deg); }
+}
+
+/* ============ Screens ============ */
+.screen { display:none; position:relative; z-index:2; min-height:100vh; padding:24px; }
+.screen.active { display:block; }
+#login-screen.active { display:flex; align-items:center; justify-content:center; }
+
+/* ============ 3D Glass Card ============ */
+.card-3d {
+  position:relative;
+  transform-style:preserve-3d;
+  transition: transform 0.25s ease-out;
+  will-change:transform;
+}
+.card-inner {
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.75) 100%);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1.5px solid rgba(255,255,255,0.95);
+  border-radius: 28px;
+  padding: 40px 36px;
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,1);
+  transform: translateZ(40px);
+  position:relative;
+  overflow:hidden;
+}
+.card-inner::before {
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), rgba(251,191,36,0.6), transparent);
+}
+
+/* ============ Login ============ */
+#login-card { width:100%; max-width:440px; }
+#login-card .card-inner { text-align:center; padding: 44px 36px; }
+
+.logo-ring {
+  width:120px; height:120px;
+  margin:0 auto 22px;
+  border-radius:50%;
+  background: conic-gradient(from 0deg, var(--violet), var(--gold), var(--cyan), var(--violet));
+  padding:4px;
+  box-shadow: 0 20px 50px -12px rgba(124,58,237,0.6),
+              0 0 0 1px rgba(255,255,255,0.5) inset;
+  animation: spin 10s linear infinite;
+  transform-style: preserve-3d;
+}
+.logo-ring img {
+  width:100%; height:100%;
+  object-fit:cover; border-radius:50%;
+  background:#fff;
+  animation: spin 10s linear infinite reverse;
+  display:block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ⭐ Brand Title — Orbitron Stylish Font ⭐ */
+.brand-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  line-height: 1.1;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 30%, #fbbf24 70%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow:
+    0 2px 0 rgba(124,58,237,0.15),
+    0 4px 16px rgba(124,58,237,0.25);
+  position:relative;
+  display:inline-block;
+}
+.brand-title .dot {
+  display:inline-block;
+  width:8px; height:8px;
+  border-radius:50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  box-shadow: 0 0 12px var(--gold), 0 0 4px var(--gold-light);
+  margin: 0 8px;
+  vertical-align: middle;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); opacity:1; }
+  50%     { transform: scale(1.4); opacity:0.6; }
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ============ Inputs ============ */
+.input-group { display:flex; gap:10px; margin-top:30px; }
+.input-group input {
+  flex:1;
+  padding:14px 18px;
+  border-radius:14px;
+  border:1.5px solid #e2e8f0;
+  background:#fff;
+  font-size:14px;
+  font-weight:500;
+  outline:none;
+  transition: all 0.25s;
+  font-family: inherit;
+}
+.input-group input:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(124,58,237,0.14),
+              0 4px 12px -4px rgba(124,58,237,0.2);
+}
+.input-group input::placeholder { color:#94a3b8; }
+
+.btn-primary {
+  padding:14px 26px;
+  border-radius:14px;
+  border:none;
+  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  color:#fff;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  letter-spacing:1.5px;
+  text-transform: uppercase;
+  transition: transform 0.15s, box-shadow 0.25s;
+  box-shadow: 0 10px 25px -8px rgba(124,58,237,0.65);
+  font-family: inherit;
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary::before {
+  content:"";
+  position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent 60%);
+  pointer-events:none;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -8px rgba(124,58,237,0.85); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity:0.6; cursor:not-allowed; }
+
+.error-text {
+  color:#dc2626;
+  font-size:13px;
+  margin-top:12px;
+  min-height:18px;
+  font-weight:600;
+}
+
+.tg-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:24px;
+  padding:12px 22px;
+  border-radius:14px;
+  background: linear-gradient(135deg, #229ED9, #0088cc);
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:13px;
+  box-shadow: 0 10px 26px -10px rgba(34,158,217,0.7);
+  transition: transform 0.15s, box-shadow 0.2s;
+  letter-spacing:0.3px;
+}
+.tg-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -10px rgba(34,158,217,0.9); }
+.tg-btn svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+
+/* ============ Top Bar ============ */
+.top-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 24px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius:20px;
+  border: 1.5px solid rgba(255,255,255,0.95);
+  box-shadow: 0 10px 32px -12px rgba(124,58,237,0.3),
+              inset 0 1px 0 rgba(255,255,255,1);
+  margin-bottom:28px;
+  position:sticky;
+  top:16px;
+  z-index:20;
+}
+.top-left { display:flex; align-items:center; gap:14px; }
+.mini-logo {
+  width:42px; height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#fff;
+  padding:2px;
+  background-image: linear-gradient(135deg, var(--violet), var(--gold));
+  box-shadow: 0 4px 12px -4px rgba(124,58,237,0.5);
+}
+.brand-mini {
+  font-family: "Orbitron", sans-serif;
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 2.5px;
+  background: linear-gradient(135deg, var(--violet), var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.tg-btn-mini {
+  padding:10px 18px;
+  border-radius:12px;
+  background: linear-gradient(135deg, #229ED9, #0088cc);
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:12px;
+  letter-spacing:0.5px;
+  box-shadow: 0 6px 16px -6px rgba(34,158,217,0.6);
+  transition: transform 0.15s;
+}
+.tg-btn-mini:hover { transform: translateY(-2px); }
+
+/* ============ Container ============ */
+.container { max-width:1000px; margin:0 auto; }
+
+.section-title {
+  font-size:24px;
+  font-weight:900;
+  margin-bottom:6px;
+  background: linear-gradient(135deg, var(--violet), var(--gold-dark));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  letter-spacing:0.5px;
+}
+.section-sub { color:var(--muted); font-size:13px; margin-bottom:24px; font-weight:500; }
+
+.form-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap:18px;
+  margin-bottom:24px;
+}
+.form-group { display:flex; flex-direction:column; gap:8px; }
+.form-group label {
+  font-size:11px;
+  font-weight:800;
+  color:var(--violet-dark);
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.form-group input, .form-group select {
+  padding:13px 16px;
+  border-radius:14px;
+  border:1.5px solid #e2e8f0;
+  background:#fff;
+  font-size:14px;
+  font-weight:600;
+  color:var(--ink);
+  outline:none;
+  transition: all 0.2s;
+  font-family: inherit;
+  cursor:pointer;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(124,58,237,0.14);
+}
+.form-group input:hover, .form-group select:hover {
+  border-color: var(--violet-light);
+}
+
+.btn-generate {
+  width:100%;
+  padding:18px;
+  border:none;
+  border-radius:16px;
+  background: linear-gradient(135deg, var(--violet) 0%, var(--violet-dark) 40%, var(--gold-dark) 100%);
+  color:#fff;
+  font-weight:900;
+  font-size:15px;
+  letter-spacing:2px;
+  cursor:pointer;
+  transition: transform 0.15s, box-shadow 0.25s;
+  box-shadow: 0 16px 40px -14px rgba(124,58,237,0.85),
+              inset 0 1px 0 rgba(255,255,255,0.3);
+  position:relative;
+  overflow:hidden;
+  font-family: inherit;
+  text-transform: uppercase;
+}
+.btn-generate::before {
+  content:"";
+  position:absolute;
+  top:0; left:-100%;
+  width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  transition: left 0.6s;
+}
+.btn-generate:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 50px -14px rgba(124,58,237,1);
+}
+.btn-generate:hover:not(:disabled)::before { left:100%; }
+.btn-generate:disabled { opacity:0.6; cursor:not-allowed; }
+
+/* ============ Progress ============ */
+.progress {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-top:20px;
+  padding:16px 20px;
+  background: linear-gradient(135deg, #f3f0ff, #fff7e6);
+  border-radius:14px;
+  border: 1px solid rgba(124,58,237,0.15);
+  font-size:14px;
+  font-weight:600;
+  color:var(--violet-dark);
+}
+.hidden { display:none !important; }
+.spinner {
+  width:24px; height:24px;
+  border:3px solid rgba(124,58,237,0.2);
+  border-top-color:var(--violet);
+  border-right-color:var(--gold);
+  border-radius:50%;
+  animation: spin 0.9s linear infinite;
+}
+
+/* ============ Results ============ */
+#results-section { margin-top:28px; }
+.results-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:16px;
+}
+.tabs {
+  display:flex;
+  background:#fff;
+  border-radius:14px;
+  padding:5px;
+  box-shadow: 0 8px 22px -10px rgba(124,58,237,0.35);
+  border: 1px solid rgba(226,232,240,0.8);
+}
+.tab {
+  padding:10px 20px;
+  border:none;
+  background:transparent;
+  font-weight:700;
+  font-size:13px;
+  color:var(--muted);
+  cursor:pointer;
+  border-radius:10px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.tab.active {
+  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  color:#fff;
+  box-shadow: 0 8px 20px -8px rgba(124,58,237,0.7);
+}
+
+.actions { display:flex; gap:10px; }
+.btn-ghost, .btn-download {
+  padding:11px 18px;
+  border-radius:12px;
+  border:none;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  font-family: inherit;
+}
+.btn-ghost {
+  background:#fff;
+  color:var(--ink);
+  border:1.5px solid #e2e8f0;
+  box-shadow: 0 4px 12px -4px rgba(0,0,0,0.08);
+}
+.btn-ghost:hover {
+  transform: translateY(-1px);
+  border-color: var(--violet);
+  box-shadow: 0 6px 16px -4px rgba(124,58,237,0.25);
+}
+.btn-download {
+  background: linear-gradient(135deg,#10b981,#059669);
+  color:#fff;
+  box-shadow: 0 10px 24px -8px rgba(16,185,129,0.75);
+}
+.btn-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -8px rgba(16,185,129,0.9);
+}
+
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+.account-list {
+  background:#fff;
+  border-radius:18px;
+  padding:10px;
+  box-shadow: 0 16px 40px -16px rgba(124,58,237,0.35),
+              inset 0 1px 0 rgba(255,255,255,1);
+  border: 1px solid rgba(226,232,240,0.7);
+  max-height:480px;
+  overflow-y:auto;
+}
+.account-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 18px;
+  border-radius:12px;
+  margin:5px;
+  background: linear-gradient(135deg, #faf5ff 0%, #fff9ec 100%);
+  font-family: "JetBrains Mono", monospace;
+  font-size:13px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid rgba(124,58,237,0.08);
+}
+.account-row:hover {
+  transform: translateX(6px);
+  box-shadow: 0 8px 20px -8px rgba(124,58,237,0.35);
+  border-color: rgba(124,58,237,0.25);
+}
+.account-row .idx {
+  color:var(--violet);
+  font-weight:900;
+  min-width:42px;
+  font-size:14px;
+}
+.account-row .uid-pwd {
+  color:var(--ink);
+  font-weight:600;
+  word-break:break-all;
+  flex:1;
+  text-align:right;
+}
+.account-row .uid-pwd .uid {
+  color:var(--gold-dark);
+  font-weight:800;
+}
+
+.json-view {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color:#e2e8f0;
+  border-radius:18px;
+  padding:24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size:12.5px;
+  line-height:1.65;
+  overflow-x:auto;
+  max-height:540px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  box-shadow: 0 20px 50px -16px rgba(15,23,42,0.7),
+              inset 0 1px 0 rgba(255,255,255,0.05);
+  border: 1px solid rgba(148,163,184,0.2);
+}
+.json-view .key { color:#7dd3fc; }
+.json-view .str { color:#fcd34d; }
+.json-view .num { color:#f472b6; }
+
+/* ============ Scrollbar ============ */
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--violet), var(--gold));
+  border-radius:10px;
+  border: 2px solid #fff;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--violet-dark), var(--gold-dark));
+}
+
+/* ============ Responsive ============ */
+@media (max-width:640px) {
+  .card-inner { padding:28px 22px; }
+  .brand-title { font-size:26px; letter-spacing:3px; }
+  .results-header { flex-direction:column; align-items:stretch; }
+  .tabs { width:100%; justify-content:center; }
+  .actions { width:100%; }
+  .btn-ghost, .btn-download { flex:1; }
+  .top-bar { padding:12px 16px; }
+  .brand-mini { font-size:14px; letter-spacing:2px; }
+  .tg-btn-mini { padding:8px 14px; font-size:11px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
+
+<!-- ========== LOGIN ========== -->
+<section id="login-screen" class="screen active">
+  <div class="card-3d" id="login-card">
+    <div class="card-inner">
+      <div class="logo-ring">
+        <img src="{{ logo_url }}" alt="logo" />
+      </div>
+
+      <h1 class="brand-title">
+        SABBIR<span class="dot"></span>XYZ
+      </h1>
+      <p class="brand-sub">Free Fire Guest Account Generator</p>
+
+      <div class="input-group">
+        <input type="password" id="access-key" placeholder="Enter Access Password" autocomplete="off" />
+        <button id="login-btn" class="btn-primary">UNLOCK</button>
+      </div>
+      <p id="login-error" class="error-text"></p>
+
+      <a href="{{ admin_tg }}" target="_blank" class="tg-btn">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M22 3L2 11l6 2 2 6 3-4 5 4 4-16z"/>
+        </svg>
+        Join Telegram Channel
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MAIN ========== -->
+<section id="main-screen" class="screen">
+  <header class="top-bar">
+    <div class="top-left">
+      <img src="{{ logo_url }}" alt="logo" class="mini-logo" />
+      <span class="brand-mini">SABBIR·XYZ</span>
+    </div>
+    <a href="{{ admin_tg }}" target="_blank" class="tg-btn-mini">📩 Telegram</a>
+  </header>
+
+  <main class="container">
+    <div class="card-3d" id="form-card">
+      <div class="card-inner">
+        <h2 class="section-title">⚡ Generate Accounts</h2>
+        <p class="section-sub">Choose region, count and name — hit generate!</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Account Count</label>
+            <input type="number" id="count" min="1" max="50" value="5" />
+          </div>
+          <div class="form-group">
+            <label>Server / Region</label>
+            <select id="region"></select>
+          </div>
+          <div class="form-group">
+            <label>Display Name (optional)</label>
+            <input type="text" id="name" placeholder="SABBIR" maxlength="12" />
+          </div>
+        </div>
+
+        <button id="generate-btn" class="btn-generate">
+          🚀 GENERATE ACCOUNTS
+        </button>
+
+        <div id="progress" class="progress hidden">
+          <div class="spinner"></div>
+          <span id="progress-text">Generating accounts...</span>
+        </div>
+
+        <p id="gen-error" class="error-text"></p>
+      </div>
+    </div>
+
+    <!-- ========== RESULTS ========== -->
+    <div id="results-section" class="hidden">
+      <div class="results-header">
+        <div class="tabs">
+          <button class="tab active" data-tab="list">UID : Password</button>
+          <button class="tab" data-tab="json">Full JSON</button>
+        </div>
+        <div class="actions">
+          <button id="copy-btn" class="btn-ghost">📋 Copy</button>
+          <button id="download-btn" class="btn-download">⬇ Download JSON</button>
+        </div>
+      </div>
+
+      <div id="tab-list" class="tab-content active">
+        <div id="account-list" class="account-list"></div>
+      </div>
+      <div id="tab-json" class="tab-content">
+        <pre id="json-view" class="json-view"></pre>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+const state = { key: null, accounts: [] };
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const REGIONS = [
+  ["BD","Bangladesh"], ["IND","India"], ["ID","Indonesia"],
+  ["SG","Singapore"], ["PK","Pakistan"], ["ME","Middle East"],
+  ["VN","Vietnam"], ["TH","Thailand"], ["BR","Brazil"], ["SAC","South America"]
+];
+
+function attachTilt(card, strength = 10) {
+  if (!card) return;
+  card.addEventListener("mousemove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform =
+      `rotateY(${x * strength}deg) rotateX(${-y * strength}deg)`;
+  });
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "rotateY(0) rotateX(0)";
+  });
+}
+
+async function doLogin() {
+  const key = $("#access-key").value.trim();
+  const err = $("#login-error");
+  err.textContent = "";
+  if (!key) { err.textContent = "Enter password"; return; }
+
+  const btn = $("#login-btn");
+  btn.disabled = true; btn.textContent = "...";
+
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      state.key = key;
+      $("#login-screen").classList.remove("active");
+      $("#main-screen").classList.add("active");
+    } else {
+      err.textContent = data.error || "Invalid password";
+    }
+  } catch (e) {
+    err.textContent = "Connection error";
+  } finally {
+    btn.disabled = false; btn.textContent = "UNLOCK";
+  }
+}
+
+function fillRegions() {
+  const sel = $("#region");
+  REGIONS.forEach(([code, name]) => {
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = `${code} — ${name}`;
+    if (code === "BD") opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+async function doGenerate() {
+  const err = $("#gen-error");
+  err.textContent = "";
+
+  const count = parseInt($("#count").value, 10) || 1;
+  const region = $("#region").value;
+  const name = $("#name").value.trim();
+
+  const btn = $("#generate-btn");
+  const prog = $("#progress");
+  const progTxt = $("#progress-text");
+
+  btn.disabled = true;
+  prog.classList.remove("hidden");
+
+  const start = Date.now();
+  const timer = setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    progTxt.textContent = `Generating ${count} account(s) on ${region}... (${s}s)`;
+  }, 500);
+
+  try {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: state.key, count, region, name }),
+    });
+    const data = await res.json();
+    clearInterval(timer);
+    prog.classList.add("hidden");
+
+    if (!data.ok) {
+      err.textContent = data.error || "Generation failed";
+      return;
+    }
+
+    const newAccs = data.accounts || [];
+    state.accounts = newAccs;
+    renderResults(newAccs);
+
+    if (newAccs.length < count) {
+      err.textContent = `Only ${newAccs.length}/${count} generated`;
+    }
+  } catch (e) {
+    clearInterval(timer);
+    prog.classList.add("hidden");
+    err.textContent = "Network error: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderResults(accounts) {
+  $("#results-section").classList.remove("hidden");
+
+  const list = $("#account-list");
+  list.innerHTML = "";
+  accounts.forEach((acc, i) => {
+    const row = document.createElement("div");
+    row.className = "account-row";
+    row.innerHTML = `
+      <span class="idx">#${String(i+1).padStart(2,"0")}</span>
+      <span class="uid-pwd">
+        <span class="uid">${acc.uid || "N/A"}</span>:${acc.password || "N/A"}
+      </span>
+    `;
+    list.appendChild(row);
+  });
+
+  const rawJson = JSON.stringify(accounts, null, 2);
+  $("#json-view").innerHTML = highlightJson(rawJson);
+}
+
+function highlightJson(json) {
+  return json
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+    .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
+    .replace(/: (\d+)/g, ': <span class="num">$1</span>');
+}
+
+async function doCopy() {
+  const activeTab = document.querySelector(".tab.active").dataset.tab;
+  const text = activeTab === "list"
+    ? state.accounts.map((a) => `${a.uid}:${a.password}`).join("\n")
+    : JSON.stringify(state.accounts, null, 2);
+
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = $("#copy-btn");
+    const old = btn.textContent;
+    btn.textContent = "✅ Copied!";
+    setTimeout(() => (btn.textContent = old), 1500);
+  } catch (e) { alert("Copy failed"); }
+}
+
+function doDownload() {
+  window.location.href = "/api/download";
+}
+
+function initTabs() {
+  $$(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      $$(".tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      $$(".tab-content").forEach((c) => c.classList.remove("active"));
+      $(`#tab-${tab.dataset.tab}`).classList.add("active");
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  attachTilt($("#login-card"), 14);
+  attachTilt($("#form-card"), 6);
+  fillRegions();
+  initTabs();
+
+  $("#login-btn").addEventListener("click", doLogin);
+  $("#access-key").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") doLogin();
+  });
+  $("#generate-btn").addEventListener("click", doGenerate);
+  $("#copy-btn").addEventListener("click", doCopy);
+  $("#download-btn").addEventListener("click", doDownload);
+});
+</script>
+</body>
+</html>
