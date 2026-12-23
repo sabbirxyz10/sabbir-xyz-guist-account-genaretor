@@ -66,7 +66,6 @@ def api_generate():
     gen.STYLED_NAME_MODE = True
     gen.STYLED_NAME_BASE = custom_name or "SABBIR"
 
-    # Reset event-loop bound state
     gen._DIRECT_PACE_LOCK = None
     gen._LAST_DIRECT_AT = 0.0
     gen._DIRECT_PACE_PENALTY = 0.0
