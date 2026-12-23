@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{{ panel_name }} — FF Generator</title>
+<title>{{ panel_name }} — Free Fire Guest Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -38,12 +38,11 @@ body {
   perspective: 1500px;
 }
 
-/* ============ 3D Background Orbs ============ */
 .bg-orb {
   position: fixed;
   border-radius: 50%;
   filter: blur(70px);
-  opacity: 0.55;
+  opacity: 0.5;
   z-index: 0;
   pointer-events: none;
   animation: float 16s ease-in-out infinite;
@@ -59,12 +58,10 @@ body {
   66%     { transform: translate(-30px,30px) scale(0.95) rotate(240deg); }
 }
 
-/* ============ Screens ============ */
 .screen { display:none; position:relative; z-index:2; min-height:100vh; padding:24px; }
 .screen.active { display:block; }
 #login-screen.active { display:flex; align-items:center; justify-content:center; }
 
-/* ============ 3D Glass Card ============ */
 .card-3d {
   position:relative;
   transform-style:preserve-3d;
@@ -72,7 +69,7 @@ body {
   will-change:transform;
 }
 .card-inner {
-  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.75) 100%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.8) 100%);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1.5px solid rgba(255,255,255,0.95);
@@ -89,7 +86,6 @@ body {
   background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), rgba(251,191,36,0.6), transparent);
 }
 
-/* ============ Login ============ */
 #login-card { width:100%; max-width:440px; }
 #login-card .card-inner { text-align:center; padding: 44px 36px; }
 
@@ -113,7 +109,6 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ⭐ Brand Title — Orbitron Stylish Font ⭐ */
 .brand-title {
   font-family: "Orbitron", sans-serif;
   font-size: 34px;
@@ -125,9 +120,7 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-shadow:
-    0 2px 0 rgba(124,58,237,0.15),
-    0 4px 16px rgba(124,58,237,0.25);
+  text-shadow: 0 2px 0 rgba(124,58,237,0.15), 0 4px 16px rgba(124,58,237,0.25);
   position:relative;
   display:inline-block;
 }
@@ -155,7 +148,6 @@ body {
   font-weight: 600;
 }
 
-/* ============ Inputs ============ */
 .input-group { display:flex; gap:10px; margin-top:30px; }
 .input-group input {
   flex:1;
@@ -171,8 +163,7 @@ body {
 }
 .input-group input:focus {
   border-color: var(--violet);
-  box-shadow: 0 0 0 4px rgba(124,58,237,0.14),
-              0 4px 12px -4px rgba(124,58,237,0.2);
+  box-shadow: 0 0 0 4px rgba(124,58,237,0.14), 0 4px 12px -4px rgba(124,58,237,0.2);
 }
 .input-group input::placeholder { color:#94a3b8; }
 
@@ -230,7 +221,6 @@ body {
 .tg-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -10px rgba(34,158,217,0.9); }
 .tg-btn svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
 
-/* ============ Top Bar ============ */
 .top-bar {
   display:flex;
   align-items:center;
@@ -241,8 +231,7 @@ body {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-radius:20px;
   border: 1.5px solid rgba(255,255,255,0.95);
-  box-shadow: 0 10px 32px -12px rgba(124,58,237,0.3),
-              inset 0 1px 0 rgba(255,255,255,1);
+  box-shadow: 0 10px 32px -12px rgba(124,58,237,0.3), inset 0 1px 0 rgba(255,255,255,1);
   margin-bottom:28px;
   position:sticky;
   top:16px;
@@ -269,6 +258,9 @@ body {
   color:transparent;
 }
 .tg-btn-mini {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
   padding:10px 18px;
   border-radius:12px;
   background: linear-gradient(135deg, #229ED9, #0088cc);
@@ -282,10 +274,12 @@ body {
 }
 .tg-btn-mini:hover { transform: translateY(-2px); }
 
-/* ============ Container ============ */
-.container { max-width:1000px; margin:0 auto; }
+.container { max-width:1180px; margin:0 auto; }
 
 .section-title {
+  display:flex;
+  align-items:center;
+  gap:10px;
   font-size:24px;
   font-weight:900;
   margin-bottom:6px;
@@ -295,11 +289,12 @@ body {
   color:transparent;
   letter-spacing:0.5px;
 }
+.section-title svg { width:24px; height:24px; color:var(--violet); flex-shrink:0; }
 .section-sub { color:var(--muted); font-size:13px; margin-bottom:24px; font-weight:500; }
 
 .form-grid {
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap:18px;
   margin-bottom:24px;
 }
@@ -328,12 +323,14 @@ body {
   border-color: var(--violet);
   box-shadow: 0 0 0 4px rgba(124,58,237,0.14);
 }
-.form-group input:hover, .form-group select:hover {
-  border-color: var(--violet-light);
-}
+.form-group input:hover, .form-group select:hover { border-color: var(--violet-light); }
 
 .btn-generate {
   width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
   padding:18px;
   border:none;
   border-radius:16px;
@@ -344,13 +341,13 @@ body {
   letter-spacing:2px;
   cursor:pointer;
   transition: transform 0.15s, box-shadow 0.25s;
-  box-shadow: 0 16px 40px -14px rgba(124,58,237,0.85),
-              inset 0 1px 0 rgba(255,255,255,0.3);
+  box-shadow: 0 16px 40px -14px rgba(124,58,237,0.85), inset 0 1px 0 rgba(255,255,255,0.3);
   position:relative;
   overflow:hidden;
   font-family: inherit;
   text-transform: uppercase;
 }
+.btn-generate svg { width:20px; height:20px; }
 .btn-generate::before {
   content:"";
   position:absolute;
@@ -359,14 +356,10 @@ body {
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
   transition: left 0.6s;
 }
-.btn-generate:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: 0 22px 50px -14px rgba(124,58,237,1);
-}
+.btn-generate:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 22px 50px -14px rgba(124,58,237,1); }
 .btn-generate:hover:not(:disabled)::before { left:100%; }
 .btn-generate:disabled { opacity:0.6; cursor:not-allowed; }
 
-/* ============ Progress ============ */
 .progress {
   display:flex;
   align-items:center;
@@ -390,144 +383,140 @@ body {
   animation: spin 0.9s linear infinite;
 }
 
-/* ============ Results ============ */
 #results-section { margin-top:28px; }
-.results-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:16px;
-}
-.tabs {
-  display:flex;
-  background:#fff;
-  border-radius:14px;
-  padding:5px;
-  box-shadow: 0 8px 22px -10px rgba(124,58,237,0.35);
-  border: 1px solid rgba(226,232,240,0.8);
-}
-.tab {
-  padding:10px 20px;
-  border:none;
-  background:transparent;
-  font-weight:700;
-  font-size:13px;
-  color:var(--muted);
-  cursor:pointer;
-  border-radius:10px;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-.tab.active {
-  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
-  color:#fff;
-  box-shadow: 0 8px 20px -8px rgba(124,58,237,0.7);
-}
 
-.actions { display:flex; gap:10px; }
-.btn-ghost, .btn-download {
-  padding:11px 18px;
+.result-note {
+  margin-bottom:14px;
+  padding:12px 16px;
+  background: linear-gradient(135deg, #f5f3ff, #fffbeb);
+  border: 1px solid rgba(124,58,237,0.18);
   border-radius:12px;
-  border:none;
-  font-weight:700;
-  font-size:13px;
-  cursor:pointer;
-  transition: transform 0.15s, box-shadow 0.2s;
-  font-family: inherit;
-}
-.btn-ghost {
-  background:#fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size:12px;
   color:var(--ink);
-  border:1.5px solid #e2e8f0;
-  box-shadow: 0 4px 12px -4px rgba(0,0,0,0.08);
+  line-height:1.5;
+  word-break:break-all;
 }
-.btn-ghost:hover {
-  transform: translateY(-1px);
-  border-color: var(--violet);
-  box-shadow: 0 6px 16px -4px rgba(124,58,237,0.25);
-}
-.btn-download {
-  background: linear-gradient(135deg,#10b981,#059669);
-  color:#fff;
-  box-shadow: 0 10px 24px -8px rgba(16,185,129,0.75);
-}
-.btn-download:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -8px rgba(16,185,129,0.9);
+.result-note b { color:var(--violet-dark); font-family:"Inter",sans-serif; }
+
+.results-grid {
+  display:grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap:20px;
+  align-items:start;
 }
 
-.tab-content { display:none; }
-.tab-content.active { display:block; }
-
-.account-list {
+.result-panel {
   background:#fff;
   border-radius:18px;
-  padding:10px;
-  box-shadow: 0 16px 40px -16px rgba(124,58,237,0.35),
-              inset 0 1px 0 rgba(255,255,255,1);
-  border: 1px solid rgba(226,232,240,0.7);
-  max-height:480px;
-  overflow-y:auto;
-}
-.account-row {
+  border: 1px solid rgba(226,232,240,0.8);
+  box-shadow: 0 16px 40px -16px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,1);
+  overflow:hidden;
   display:flex;
-  justify-content:space-between;
+  flex-direction:column;
+}
+.panel-head {
+  display:flex;
   align-items:center;
+  justify-content:space-between;
+  gap:10px;
   padding:14px 18px;
-  border-radius:12px;
-  margin:5px;
-  background: linear-gradient(135deg, #faf5ff 0%, #fff9ec 100%);
+  background: linear-gradient(135deg, #faf5ff, #fff9ec);
+  border-bottom: 1px solid rgba(124,58,237,0.12);
+}
+.panel-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:800;
+  color:var(--violet-dark);
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.panel-title svg { width:16px; height:16px; }
+
+.btn-tool {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 12px;
+  border-radius:10px;
+  border:1.5px solid #e2e8f0;
+  background:#fff;
+  color:var(--ink);
+  font-weight:700;
+  font-size:12px;
+  cursor:pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-tool svg { width:14px; height:14px; }
+.btn-tool:hover { border-color:var(--violet); transform:translateY(-1px); box-shadow:0 4px 12px -4px rgba(124,58,237,0.3); }
+.btn-tool.green {
+  background: linear-gradient(135deg,#10b981,#059669);
+  color:#fff;
+  border-color:transparent;
+  box-shadow: 0 6px 16px -6px rgba(16,185,129,0.6);
+}
+.btn-tool.green:hover { transform:translateY(-2px); box-shadow:0 10px 22px -6px rgba(16,185,129,0.8); }
+
+.uid-pwd-box {
+  padding:12px;
   font-family: "JetBrains Mono", monospace;
   font-size:13px;
-  transition: transform 0.2s, box-shadow 0.2s;
+  line-height:1.7;
+  max-height:520px;
+  overflow-y:auto;
+  background:#fff;
+}
+.uid-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 12px;
+  margin:4px 0;
+  border-radius:10px;
+  background: linear-gradient(135deg, #faf5ff, #fff9ec);
   border: 1px solid rgba(124,58,237,0.08);
+  transition: transform 0.15s, box-shadow 0.15s;
+  word-break:break-all;
 }
-.account-row:hover {
-  transform: translateX(6px);
-  box-shadow: 0 8px 20px -8px rgba(124,58,237,0.35);
-  border-color: rgba(124,58,237,0.25);
+.uid-row:hover {
+  transform: translateX(4px);
+  box-shadow: 0 6px 16px -6px rgba(124,58,237,0.25);
 }
-.account-row .idx {
+.uid-row .num {
   color:var(--violet);
   font-weight:900;
-  min-width:42px;
-  font-size:14px;
+  min-width:28px;
+  font-size:12px;
 }
-.account-row .uid-pwd {
+.uid-row .pair {
   color:var(--ink);
-  font-weight:600;
-  word-break:break-all;
-  flex:1;
-  text-align:right;
+  font-weight:700;
 }
-.account-row .uid-pwd .uid {
-  color:var(--gold-dark);
-  font-weight:800;
-}
+.uid-row .pair .uid { color:var(--gold-dark); }
+.uid-row .pair .colon { color:var(--muted); margin:0 2px; }
+.uid-row .pair .pwd { color:var(--violet-dark); }
 
 .json-view {
   background: linear-gradient(135deg, #0f172a, #1e293b);
   color:#e2e8f0;
-  border-radius:18px;
-  padding:24px;
+  padding:18px 20px;
   font-family: "JetBrains Mono", monospace;
-  font-size:12.5px;
-  line-height:1.65;
-  overflow-x:auto;
-  max-height:540px;
-  white-space:pre-wrap;
-  word-break:break-word;
-  box-shadow: 0 20px 50px -16px rgba(15,23,42,0.7),
-              inset 0 1px 0 rgba(255,255,255,0.05);
-  border: 1px solid rgba(148,163,184,0.2);
+  font-size:12px;
+  line-height:1.6;
+  overflow:auto;
+  max-height:520px;
+  white-space:pre;
+  word-break:normal;
+  margin:0;
 }
 .json-view .key { color:#7dd3fc; }
 .json-view .str { color:#fcd34d; }
 .json-view .num { color:#f472b6; }
 
-/* ============ Scrollbar ============ */
 ::-webkit-scrollbar { width:10px; height:10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
@@ -535,21 +524,19 @@ body {
   border-radius:10px;
   border: 2px solid #fff;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, var(--violet-dark), var(--gold-dark));
+.json-view::-webkit-scrollbar-thumb { border-color:#1e293b; }
+
+@media (max-width:900px) {
+  .results-grid { grid-template-columns: 1fr; }
 }
 
-/* ============ Responsive ============ */
 @media (max-width:640px) {
   .card-inner { padding:28px 22px; }
   .brand-title { font-size:26px; letter-spacing:3px; }
-  .results-header { flex-direction:column; align-items:stretch; }
-  .tabs { width:100%; justify-content:center; }
-  .actions { width:100%; }
-  .btn-ghost, .btn-download { flex:1; }
   .top-bar { padding:12px 16px; }
   .brand-mini { font-size:14px; letter-spacing:2px; }
   .tg-btn-mini { padding:8px 14px; font-size:11px; }
+  .panel-head { padding:12px 14px; }
 }
 </style>
 </head>
@@ -596,14 +583,24 @@ body {
       <img src="{{ logo_url }}" alt="logo" class="mini-logo" />
       <span class="brand-mini">SABBIR·XYZ</span>
     </div>
-    <a href="{{ admin_tg }}" target="_blank" class="tg-btn-mini">📩 Telegram</a>
+    <a href="{{ admin_tg }}" target="_blank" class="tg-btn-mini">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+        <path d="M22 3L2 11l6 2 2 6 3-4 5 4 4-16z"/>
+      </svg>
+      Telegram
+    </a>
   </header>
 
   <main class="container">
     <div class="card-3d" id="form-card">
       <div class="card-inner">
-        <h2 class="section-title">⚡ Generate Accounts</h2>
-        <p class="section-sub">Choose region, count and name — hit generate!</p>
+        <h2 class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Generate Accounts
+        </h2>
+        <p class="section-sub">Select region, count and display name, then generate. On Render free server without proxy, region may lock to NA/US.</p>
 
         <div class="form-grid">
           <div class="form-group">
@@ -621,7 +618,10 @@ body {
         </div>
 
         <button id="generate-btn" class="btn-generate">
-          🚀 GENERATE ACCOUNTS
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Generate Accounts
         </button>
 
         <div id="progress" class="progress hidden">
@@ -635,22 +635,63 @@ body {
 
     <!-- ========== RESULTS ========== -->
     <div id="results-section" class="hidden">
-      <div class="results-header">
-        <div class="tabs">
-          <button class="tab active" data-tab="list">UID : Password</button>
-          <button class="tab" data-tab="json">Full JSON</button>
-        </div>
-        <div class="actions">
-          <button id="copy-btn" class="btn-ghost">📋 Copy</button>
-          <button id="download-btn" class="btn-download">⬇ Download JSON</button>
-        </div>
+
+      <div class="result-note">
+        <b>UID : PASSWORD format example:</b><br>
+        8447357194:4EAD27E60BB6E5D6C4936D6F21534C4A751919338108975D69B7F71790FF382D
       </div>
 
-      <div id="tab-list" class="tab-content active">
-        <div id="account-list" class="account-list"></div>
-      </div>
-      <div id="tab-json" class="tab-content">
-        <pre id="json-view" class="json-view"></pre>
+      <div class="results-grid">
+        <!-- LEFT: UID : PASSWORD -->
+        <div class="result-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16M4 12h16M4 18h10"></path>
+              </svg>
+              UID : PASSWORD
+            </div>
+            <button id="copy-uid-btn" class="btn-tool">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy
+            </button>
+          </div>
+          <div id="uid-pwd-view" class="uid-pwd-box"></div>
+        </div>
+
+        <!-- RIGHT: FULL JSON -->
+        <div class="result-panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              Full JSON
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="copy-json-btn" class="btn-tool">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy
+              </button>
+              <button id="download-btn" class="btn-tool green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                JSON
+              </button>
+            </div>
+          </div>
+          <pre id="json-view" class="json-view"></pre>
+        </div>
       </div>
     </div>
   </main>
@@ -659,12 +700,20 @@ body {
 <script>
 const state = { key: null, accounts: [] };
 const $ = (s) => document.querySelector(s);
-const $$ = (s) => document.querySelectorAll(s);
 
 const REGIONS = [
-  ["BD","Bangladesh"], ["IND","India"], ["ID","Indonesia"],
-  ["SG","Singapore"], ["PK","Pakistan"], ["ME","Middle East"],
-  ["VN","Vietnam"], ["TH","Thailand"], ["BR","Brazil"], ["SAC","South America"]
+  ["BD", "Bangladesh"],
+  ["IND", "India"],
+  ["ID", "Indonesia"],
+  ["SG", "Singapore"],
+  ["PK", "Pakistan"],
+  ["ME", "Middle East"],
+  ["VN", "Vietnam"],
+  ["TH", "Thailand"],
+  ["BR", "Brazil"],
+  ["SAC", "South America"],
+  ["NA", "US / NA (Direct Server)"],
+  ["US", "United States"]
 ];
 
 function attachTilt(card, strength = 10) {
@@ -673,8 +722,7 @@ function attachTilt(card, strength = 10) {
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform =
-      `rotateY(${x * strength}deg) rotateX(${-y * strength}deg)`;
+    card.style.transform = `rotateY(${x * strength}deg) rotateX(${-y * strength}deg)`;
   });
   card.addEventListener("mouseleave", () => {
     card.style.transform = "rotateY(0) rotateX(0)";
@@ -777,74 +825,77 @@ async function doGenerate() {
 function renderResults(accounts) {
   $("#results-section").classList.remove("hidden");
 
-  const list = $("#account-list");
-  list.innerHTML = "";
-  accounts.forEach((acc, i) => {
-    const row = document.createElement("div");
-    row.className = "account-row";
-    row.innerHTML = `
-      <span class="idx">#${String(i+1).padStart(2,"0")}</span>
-      <span class="uid-pwd">
-        <span class="uid">${acc.uid || "N/A"}</span>:${acc.password || "N/A"}
-      </span>
-    `;
-    list.appendChild(row);
-  });
+  // LEFT: UID : PASSWORD rows
+  const uidBox = $("#uid-pwd-view");
+  uidBox.innerHTML = "";
+  if (!accounts.length) {
+    uidBox.innerHTML = `<div style="padding:12px;color:#64748b;font-family:Inter,sans-serif;font-size:13px;">No accounts</div>`;
+  } else {
+    accounts.forEach((acc, i) => {
+      const row = document.createElement("div");
+      row.className = "uid-row";
+      row.innerHTML = `
+        <span class="num">${String(i + 1).padStart(2, "0")}</span>
+        <span class="pair">
+          <span class="uid">${acc.uid || "N/A"}</span><span class="colon">:</span><span class="pwd">${acc.password || "N/A"}</span>
+        </span>
+      `;
+      uidBox.appendChild(row);
+    });
+  }
 
+  // RIGHT: Full JSON
   const rawJson = JSON.stringify(accounts, null, 2);
   $("#json-view").innerHTML = highlightJson(rawJson);
 }
 
 function highlightJson(json) {
   return json
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
     .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
     .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
     .replace(/: (\d+)/g, ': <span class="num">$1</span>');
 }
 
-async function doCopy() {
-  const activeTab = document.querySelector(".tab.active").dataset.tab;
-  const text = activeTab === "list"
-    ? state.accounts.map((a) => `${a.uid}:${a.password}`).join("\n")
-    : JSON.stringify(state.accounts, null, 2);
-
+async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
-    const btn = $("#copy-btn");
-    const old = btn.textContent;
-    btn.textContent = "✅ Copied!";
-    setTimeout(() => (btn.textContent = old), 1500);
-  } catch (e) { alert("Copy failed"); }
+    const old = btn.innerHTML;
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.innerHTML = old), 1500);
+  } catch (e) {
+    alert("Copy failed");
+  }
+}
+
+function doCopyUidPwd() {
+  const text = state.accounts.map((a) => `${a.uid}:${a.password}`).join("\n");
+  copyText(text, $("#copy-uid-btn"));
+}
+
+function doCopyJson() {
+  const text = JSON.stringify(state.accounts, null, 2);
+  copyText(text, $("#copy-json-btn"));
 }
 
 function doDownload() {
   window.location.href = "/api/download";
 }
 
-function initTabs() {
-  $$(".tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      $$(".tab").forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
-      $$(".tab-content").forEach((c) => c.classList.remove("active"));
-      $(`#tab-${tab.dataset.tab}`).classList.add("active");
-    });
-  });
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   attachTilt($("#login-card"), 14);
   attachTilt($("#form-card"), 6);
   fillRegions();
-  initTabs();
 
   $("#login-btn").addEventListener("click", doLogin);
   $("#access-key").addEventListener("keydown", (e) => {
     if (e.key === "Enter") doLogin();
   });
   $("#generate-btn").addEventListener("click", doGenerate);
-  $("#copy-btn").addEventListener("click", doCopy);
+  $("#copy-uid-btn").addEventListener("click", doCopyUidPwd);
+  $("#copy-json-btn").addEventListener("click", doCopyJson);
   $("#download-btn").addEventListener("click", doDownload);
 });
 </script>
