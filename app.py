@@ -26,9 +26,12 @@ PANEL_NAME = "SABBIR XYZ"
 LOGO_URL = "https://i.ibb.co/Z66BCXjS/file-000000003310820b919dbe7417023d31.png"
 
 MAX_PER_REQUEST = 10
-MAX_ACTIVE_JOBS = 6
+MAX_ACTIVE_JOBS = 2
 MAX_BATCHES = 200
-USER_COOLDOWN_SEC = 5
+USER_COOLDOWN_SEC = 6
+GEN_THREADS = 2
+GEN_RETRIES = 2
+GEN_RETRY_WAIT = 2.5
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 USERS_FILE = os.path.join(BASE_DIR, "users.json")
@@ -36,7 +39,7 @@ USERS_FILE = os.path.join(BASE_DIR, "users.json")
 DEFAULT_USERS = {
     "devxyz": {"password": "SABBIR@#12AHMED", "admin": True},
     "sabbir": {"password": "Sabbir@123", "admin": False},
-    "guest":  {"password": "guest123",   "admin": False},
+    "guest": {"password": "guest123", "admin": False},
 }
 
 
@@ -77,6 +80,44 @@ def _prune_jobs() -> None:
             JOBS.pop(jid, None)
 
 
+def _run_gen(count: int, region: str, name_prefix: str):
+    """Run gen in quiet mode and capture the real last error reason."""
+    captured = {"err": ""}
+    orig_bar = gen._render_live_bar
+
+    def hook(*a, **k):
+        try:
+            if len(a) > 5 and a[5]:
+                captured["err"] = str(a[5])
+        except Exception:
+            pass
+        return None
+
+    gen._render_live_bar = hook
+    try:
+        gen.QUIET_MODE = True
+        gen.STYLED_NAME_MODE = True
+        gen.STYLED_NAME_BASE = name_prefix
+        gen._DIRECT_PACE_LOCK = None
+        gen._LAST_DIRECT_AT = 0.0
+        gen._DIRECT_PACE_PENALTY = 0.0
+        gen._WIN_VARIANT.clear()
+        gen._WIN_LOGIN_HOST.clear()
+
+        accounts = asyncio.run(
+            gen.auto_generate_accounts(
+                count=int(count),
+                region=region,
+                name_prefix=name_prefix,
+                threads=GEN_THREADS,
+            )
+        )
+    finally:
+        gen._render_live_bar = orig_bar
+
+    return list(accounts or []), captured["err"]
+
+
 def _job_worker() -> None:
     global _BATCH_SEQ
     while True:
@@ -88,25 +129,28 @@ def _job_worker() -> None:
                     continue
                 job["status"] = "running"
                 job["started_at"] = time.time()
+                cfg = {
+                    "count": job["count"],
+                    "region": job["region"],
+                    "name_prefix": job["name_prefix"],
+                }
 
             try:
-                gen.QUIET_MODE = True
-                gen.STYLED_NAME_MODE = True
-                gen.STYLED_NAME_BASE = job["name_prefix"]
-                gen._DIRECT_PACE_LOCK = None
-                gen._LAST_DIRECT_AT = 0.0
-                gen._DIRECT_PACE_PENALTY = 0.0
-                gen._WIN_VARIANT.clear()
-                gen._WIN_LOGIN_HOST.clear()
-
-                accounts = asyncio.run(
-                    gen.auto_generate_accounts(
-                        count=int(job["count"]),
-                        region=job["region"],
-                        name_prefix=job["name_prefix"],
-                        threads=4,
+                accounts, last_err = [], ""
+                for attempt in range(GEN_RETRIES):
+                    accounts, last_err = _run_gen(
+                        cfg["count"], cfg["region"], cfg["name_prefix"]
                     )
-                )
+                    if accounts:
+                        break
+                    if attempt + 1 < GEN_RETRIES:
+                        time.sleep(GEN_RETRY_WAIT)
+
+                if not accounts:
+                    raise RuntimeError(
+                        last_err
+                        or "No accounts generated — server IP may be rate-limited by Garena. Add proxies (proxy.txt) or try later."
+                    )
 
                 with BATCH_LOCK:
                     _BATCH_SEQ += 1
@@ -115,9 +159,9 @@ def _job_worker() -> None:
                         "id": bid,
                         "owner": job["owner"],
                         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                        "region": job["region"],
-                        "name_prefix": job["name_prefix"],
-                        "requested": job["count"],
+                        "region": cfg["region"],
+                        "name_prefix": cfg["name_prefix"],
+                        "requested": cfg["count"],
                         "count": len(accounts),
                         "accounts": accounts,
                     }
@@ -129,11 +173,12 @@ def _job_worker() -> None:
                     job["status"] = "done"
                     job["batch_id"] = bid
                     job["accounts"] = accounts
+                    job["error"] = ""
                     job["finished_at"] = time.time()
             except Exception as e:
                 with JOBS_LOCK:
                     job["status"] = "error"
-                    job["error"] = f"{type(e).__name__}: {str(e)[:200]}"
+                    job["error"] = str(e)[:240] if isinstance(e, RuntimeError) else f"{type(e).__name__}: {str(e)[:200]}"
                     job["finished_at"] = time.time()
         finally:
             JOB_QUEUE.task_done()
@@ -239,6 +284,36 @@ def api_auth():
         session["unlocked"] = True
         return jsonify({"ok": True})
     return jsonify({"ok": False, "error": "Invalid access password"}), 401
+
+
+@app.route("/api/diag")
+def api_diag():
+    user = _cur_user()
+    if not user:
+        return jsonify({"ok": False, "error": "login_required"}), 401
+
+    proxies = []
+    try:
+        proxies = gen.load_proxies()
+    except Exception:
+        proxies = []
+
+    last_err = ""
+    active_jobs = 0
+    with JOBS_LOCK:
+        for j in JOBS.values():
+            if j.get("status") in ("queued", "running"):
+                active_jobs += 1
+            if j["owner"] == user and j.get("error"):
+                last_err = j["error"]
+
+    return jsonify({
+        "ok": True,
+        "proxies": len(proxies),
+        "queue": JOB_QUEUE.qsize(),
+        "active_jobs": active_jobs,
+        "last_error": last_err,
+    })
 
 
 @app.route("/api/generate", methods=["POST"])
