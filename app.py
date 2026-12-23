@@ -2,6 +2,7 @@ import asyncio
 import io
 import json
 import os
+import re
 import threading
 from datetime import datetime
 
@@ -17,12 +18,31 @@ PANEL_NAME = "SABBIR XYZ"
 LOGO_URL = "https://i.ibb.co/Z66BCXjS/file-000000003310820b919dbe7417023d31.png"
 
 LIVE_ACCOUNTS = []
+HISTORY_BATCHES = []
 GEN_LOCK = threading.Lock()
+_BATCH_SEQ = 0
 
 
 def _check_key(req) -> bool:
     data = req.get_json(silent=True) or {}
     return (data.get("key") or "").strip() == ACCESS_KEY
+
+
+def _next_batch_id() -> int:
+    global _BATCH_SEQ
+    _BATCH_SEQ += 1
+    return _BATCH_SEQ
+
+
+def _sanitize_filename(name: str, default: str) -> str:
+    raw = (name or "").strip()
+    if not raw:
+        return default
+    raw = re.sub(r"\.json$", "", raw, flags=re.IGNORECASE)
+    raw = re.sub(r"[^A-Za-z0-9._\- ]+", "_", raw).strip(" ._")
+    if not raw:
+        return default
+    return raw[:60]
 
 
 @app.route("/")
@@ -61,10 +81,11 @@ def api_generate():
 
     region = (data.get("region") or "BD").upper().strip()
     custom_name = (data.get("name") or "").strip()
+    display_base = custom_name or "SABBIR"
 
     gen.QUIET_MODE = True
     gen.STYLED_NAME_MODE = True
-    gen.STYLED_NAME_BASE = custom_name or "SABBIR"
+    gen.STYLED_NAME_BASE = display_base
 
     gen._DIRECT_PACE_LOCK = None
     gen._LAST_DIRECT_AT = 0.0
@@ -78,45 +99,85 @@ def api_generate():
                 gen.auto_generate_accounts(
                     count=count,
                     region=region,
-                    name_prefix=gen.STYLED_NAME_BASE,
+                    name_prefix=display_base,
                     threads=4,
                 )
             )
         except Exception as e:
             return jsonify({"ok": False, "error": f"{type(e).__name__}: {e}"}), 500
 
+    batch_id = _next_batch_id()
+    batch = {
+        "id": batch_id,
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "region": region,
+        "name_prefix": display_base,
+        "requested": count,
+        "count": len(accounts),
+        "accounts": accounts,
+    }
+    HISTORY_BATCHES.append(batch)
     LIVE_ACCOUNTS.extend(accounts)
 
     return jsonify({
         "ok": True,
+        "batch_id": batch_id,
         "count": len(accounts),
         "requested": count,
         "accounts": accounts,
+        "created_at": batch["created_at"],
+        "region": region,
+        "name_prefix": display_base,
     })
 
 
-@app.route("/api/accounts")
-def api_accounts():
-    return jsonify({"accounts": LIVE_ACCOUNTS})
+@app.route("/api/history")
+def api_history():
+    batches = []
+    for b in HISTORY_BATCHES:
+        batches.append({
+            "id": b["id"],
+            "created_at": b["created_at"],
+            "region": b["region"],
+            "name_prefix": b["name_prefix"],
+            "requested": b["requested"],
+            "count": b["count"],
+        })
+    return jsonify({
+        "ok": True,
+        "batches": batches,
+        "total_accounts": sum(b["count"] for b in HISTORY_BATCHES),
+    })
 
 
 @app.route("/api/download")
 def api_download():
-    if LIVE_ACCOUNTS:
-        payload = LIVE_ACCOUNTS
-    elif os.path.exists(gen.ACCOUNTS_FILE):
-        try:
-            with open(gen.ACCOUNTS_FILE, "r", encoding="utf-8") as f:
-                payload = json.load(f)
-        except Exception:
-            payload = []
+    batch_param = (request.args.get("batch") or "").strip()
+    scope = (request.args.get("scope") or "batch").strip().lower()
+    name_param = request.args.get("name") or ""
+
+    payload = []
+    if scope == "all":
+        for b in HISTORY_BATCHES:
+            payload.extend(b["accounts"])
     else:
-        payload = []
+        if batch_param and batch_param.isdigit():
+            bid = int(batch_param)
+            for b in HISTORY_BATCHES:
+                if b["id"] == bid:
+                    payload = list(b["accounts"])
+                    break
+        if not payload and HISTORY_BATCHES:
+            payload = list(HISTORY_BATCHES[-1]["accounts"])
+
+    default_name = f"accounts_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    fname = _sanitize_filename(name_param, default_name)
+    if not fname.lower().endswith(".json"):
+        fname += ".json"
 
     buf = io.BytesIO()
     buf.write(json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8"))
     buf.seek(0)
-    fname = f"accounts_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     return send_file(
         buf,
         mimetype="application/json",
